@@ -3,11 +3,12 @@ from models.citation_types import CITATION_TYPES, CONFLICTING_COMBINATIONS, get_
 from ui.conflict_dialog import ConflictDialog
 
 class CitationDialog(wx.Dialog):
-    def __init__(self, parent, doi, title, authors=None):
+    def __init__(self, parent, doi, title, authors=None, index=None):
         super().__init__(parent, title="Select CiTO Types", size=(900, 700), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.doi = doi
         self.title = title
         self.authors = authors if authors else ""
+        self.index = index
         self.checkboxes = {}
         self._build()
 
@@ -17,7 +18,10 @@ class CitationDialog(wx.Dialog):
         italic_font = wx.Font(wx.FontInfo(12).Italic())
 
         # DOI Header
-        doi_lbl = wx.StaticText(self, label=f"Cited DOI: {self.doi}")
+        if self.index is not None:
+            doi_lbl = wx.StaticText(self, label=f"Reference #{self.index + 1}  Cited DOI: {self.doi}")
+        else:
+            doi_lbl = wx.StaticText(self, label=f"Cited DOI: {self.doi}")
         doi_lbl.SetFont(bold_font)
         vbox.Add(doi_lbl, 0, wx.ALL, 8)
 

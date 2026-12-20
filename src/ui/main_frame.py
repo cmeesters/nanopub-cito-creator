@@ -94,31 +94,45 @@ class MainFrame(wx.Frame):
          
         wx.BeginBusyCursor()
         try:
-            cited = get_cited_papers(doi)
+            all_refs = get_cited_papers(doi)
         finally:
             wx.EndBusyCursor()
 
-        if not cited:
+        if not all_refs:
             self._log("No cited papers found.")
             wx.MessageBox("No cited papers found.", "Info", wx.OK | wx.ICON_INFORMATION)
             return
 
         self._log("─" * 80)
-        self.app_state.set_cited_papers(cited)
-        self._log(f"Found {len(cited)} cited papers.")
-        
-        for cited_doi, paper_info in cited.items():
-            # Extract title and authors from the dictionary
-            title = paper_info['title']
-            authors = paper_info['authors']
-            
-            dlg = CitationDialog(self, cited_doi, title, authors)
+        self.app_state.set_cited_papers(all_refs)
+        self._log(f"Found {len(all_refs)} reference(s).")
+
+        no_doi_count = sum(1 for ref in all_refs if not ref.get("doi"))
+        if no_doi_count:
+            self._log(f"  ({no_doi_count} without DOI — skipped)")
+
+        for idx, ref_info in enumerate(all_refs):
+            ref_doi = ref_info.get("doi")
+            title = ref_info["title"]
+            authors = ref_info["authors"]
+
+            if not ref_doi:
+                # No DOI — show warning dialog and skip
+                wx.MessageBox(
+                    f"Reference #{idx + 1} has no DOI and cannot be added to a nanopublication:\n\n{title}",
+                    "Warning: No DOI",
+                    wx.OK | wx.ICON_WARNING,
+                )
+                self._log(f"Reference #{idx + 1}: NO DOI — skipped")
+                continue
+
+            dlg = CitationDialog(self, ref_doi, title, authors, index=idx)
             if dlg.ShowModal() == wx.ID_OK:
                 selected = dlg.get_selected_types()
                 if selected:
-                    self.app_state.add_citation(cited_doi, selected)
+                    self.app_state.add_citation(ref_doi, selected)
                     self._log("─" * 80)
-                    self._log(f"{cited_doi}: {selected}")
+                    self._log(f"Reference #{idx + 1} ({ref_doi}): {selected}")
             else:
                 # User cancelled - ask if they want to stop processing
                 if len(self.app_state.get_citations()) > 0:

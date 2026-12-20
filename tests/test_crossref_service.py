@@ -28,9 +28,10 @@ class TestGetCitedPapersSuccess:
 
         result = get_cited_papers("10.1234/example")
 
-        assert isinstance(result, dict)
-        assert "10.1111/paper1" in result
-        assert result["10.1111/paper1"]["title"] == "Paper 1 Title"
+        assert isinstance(result, list)
+        assert len(result) == 1
+        assert result[0]["doi"] == "10.1111/paper1"
+        assert result[0]["title"] == "Paper 1 Title"
 
     @patch("src.services.crossref_service.requests.get")
     def test_get_cited_papers_extracts_authors(self, mock_get):
@@ -52,10 +53,10 @@ class TestGetCitedPapersSuccess:
 
         result = get_cited_papers("10.1234/example")
 
-        assert "10.1111/paper1" in result
-        paper = result["10.1111/paper1"]
-        assert "authors" in paper
-        assert "Smith, J." in paper["authors"]
+        assert len(result) == 1
+        assert result[0]["doi"] == "10.1111/paper1"
+        assert "authors" in result[0]
+        assert "Smith, J." in result[0]["authors"]
 
     @patch("src.services.crossref_service.requests.get")
     def test_get_cited_papers_handles_multiple_references(self, mock_get):
@@ -88,9 +89,9 @@ class TestGetCitedPapersSuccess:
         result = get_cited_papers("10.1234/example")
 
         assert len(result) == 3
-        assert "10.1111/paper1" in result
-        assert "10.2222/paper2" in result
-        assert "10.3333/paper3" in result
+        assert result[0]["doi"] == "10.1111/paper1"
+        assert result[1]["doi"] == "10.2222/paper2"
+        assert result[2]["doi"] == "10.3333/paper3"
 
     @patch("src.services.crossref_service.requests.get")
     def test_get_cited_papers_handles_unstructured_title(self, mock_get):
@@ -111,9 +112,9 @@ class TestGetCitedPapersSuccess:
 
         result = get_cited_papers("10.1234/example")
 
-        assert "10.1111/paper1" in result
-        paper = result["10.1111/paper1"]
-        assert paper["title"] is not None
+        assert len(result) == 1
+        assert result[0]["doi"] == "10.1111/paper1"
+        assert result[0]["title"] is not None
 
     @patch("src.services.crossref_service.requests.get")
     def test_get_cited_papers_extracts_authors_from_unstructured(self, mock_get):
@@ -134,13 +135,13 @@ class TestGetCitedPapersSuccess:
 
         result = get_cited_papers("10.1234/example")
 
-        assert "10.1111/paper1" in result
-        paper = result["10.1111/paper1"]
-        assert len(paper["authors"]) > 0
+        assert len(result) == 1
+        assert result[0]["doi"] == "10.1111/paper1"
+        assert len(result[0]["authors"]) > 0
 
     @patch("src.services.crossref_service.requests.get")
-    def test_get_cited_papers_filters_references_without_doi(self, mock_get):
-        """Test that references without DOI are filtered out."""
+    def test_get_cited_papers_includes_references_without_doi(self, mock_get):
+        """Test that references without DOI are included in the result."""
         mock_response = Mock()
         mock_response.status_code = 200
         mock_response.json.return_value = {
@@ -167,9 +168,13 @@ class TestGetCitedPapersSuccess:
 
         result = get_cited_papers("10.1234/example")
 
-        assert len(result) == 2
-        assert "10.1111/paper1" in result
-        assert "10.3333/paper3" in result
+        assert len(result) == 3
+        assert result[0]["doi"] == "10.1111/paper1"
+        assert result[0]["title"] == "Paper 1"
+        assert result[1]["doi"] is None
+        assert result[1]["title"] == "Paper without DOI"
+        assert result[2]["doi"] == "10.3333/paper3"
+        assert result[2]["title"] == "Paper 3"
 
     @patch("src.services.crossref_service.requests.get")
     def test_get_cited_papers_returns_untitled_for_missing_title(self, mock_get):
@@ -190,7 +195,9 @@ class TestGetCitedPapersSuccess:
 
         result = get_cited_papers("10.1234/example")
 
-        assert result["10.1111/paper1"]["title"] == "Untitled"
+        assert len(result) == 1
+        assert result[0]["doi"] == "10.1111/paper1"
+        assert result[0]["title"] == "Untitled"
 
 
 class TestGetCitedPapersErrors:
@@ -203,7 +210,7 @@ class TestGetCitedPapersErrors:
 
         result = get_cited_papers("10.1234/example")
 
-        assert result == {}
+        assert result == []
 
     @patch("src.services.crossref_service.requests.get")
     def test_get_cited_papers_handles_timeout(self, mock_get):
@@ -212,7 +219,7 @@ class TestGetCitedPapersErrors:
 
         result = get_cited_papers("10.1234/example")
 
-        assert result == {}
+        assert result == []
 
     @patch("src.services.crossref_service.requests.get")
     def test_get_cited_papers_handles_generic_exception(self, mock_get):
@@ -221,7 +228,7 @@ class TestGetCitedPapersErrors:
 
         result = get_cited_papers("10.1234/example")
 
-        assert result == {}
+        assert result == []
 
     @patch("src.services.crossref_service.requests.get")
     def test_get_cited_papers_handles_non_200_status(self, mock_get):
@@ -232,7 +239,7 @@ class TestGetCitedPapersErrors:
 
         result = get_cited_papers("10.1234/example")
 
-        assert result == {}
+        assert result == []
 
     @patch("src.services.crossref_service.requests.get")
     def test_get_cited_papers_handles_500_error(self, mock_get):
@@ -243,7 +250,7 @@ class TestGetCitedPapersErrors:
 
         result = get_cited_papers("10.1234/example")
 
-        assert result == {}
+        assert result == []
 
     @patch("src.services.crossref_service.requests.get")
     def test_get_cited_papers_handles_missing_reference_key(self, mock_get):
@@ -255,7 +262,7 @@ class TestGetCitedPapersErrors:
 
         result = get_cited_papers("10.1234/example")
 
-        assert result == {}
+        assert result == []
 
     @patch("src.services.crossref_service.requests.get")
     def test_get_cited_papers_handles_missing_message_key(self, mock_get):
@@ -267,7 +274,7 @@ class TestGetCitedPapersErrors:
 
         result = get_cited_papers("10.1234/example")
 
-        assert result == {}
+        assert result == []
 
 
 class TestGetCitedPapersApiCall:
@@ -343,7 +350,8 @@ class TestGetCitedPapersAuthorsHandling:
 
         result = get_cited_papers("10.1234/example")
 
-        paper = result["10.1111/paper1"]
+        assert len(result) == 1
+        paper = result[0]
         assert "et al." in paper["authors"]
 
     @patch("src.services.crossref_service.requests.get")
@@ -366,7 +374,8 @@ class TestGetCitedPapersAuthorsHandling:
 
         result = get_cited_papers("10.1234/example")
 
-        paper = result["10.1111/paper1"]
+        assert len(result) == 1
+        paper = result[0]
         assert paper["authors"] == ""
 
     @patch("src.services.crossref_service.requests.get")
@@ -388,5 +397,6 @@ class TestGetCitedPapersAuthorsHandling:
 
         result = get_cited_papers("10.1234/example")
 
-        paper = result["10.1111/paper1"]
+        assert len(result) == 1
+        paper = result[0]
         assert paper["authors"] == ""

@@ -1,3 +1,6 @@
+import os
+os.environ["NO_AT_BRIDGE"] = "1"
+
 import wx
 import sys
 import argparse

@@ -270,92 +270,88 @@ class MainFrame(wx.Frame):
          
         wx.BeginBusyCursor()
         try:
-            cited = get_cited_papers(doi)
+            all_refs = get_cited_papers(doi)
         finally:
             wx.EndBusyCursor()
 
-        if not cited:
+        if not all_refs:
             self._log("No cited papers found.")
             wx.MessageBox("No cited papers found.", "Info", wx.OK | wx.ICON_INFORMATION)
             return
 
         self._log("─" * 80)
-        self.app_state.set_cited_papers(cited)
-        self._log(f"Found {len(cited)} cited papers.")
-        
+        self.app_state.set_cited_papers(all_refs)
+        self._log(f"Found {len(all_refs)} reference(s).")
+
+        no_doi_count = sum(1 for ref in all_refs if not ref.get("doi"))
+        if no_doi_count:
+            self._log(f"  ({no_doi_count} without DOI — skipped)")
+
         # Get already annotated citations
         already_annotated = set(self.app_state.get_citations().keys())
         if already_annotated:
             self._log(f"Found {len(already_annotated)} already annotated citations.")
-        
-        # Create ordered list of citations based on skip preference
-        skip_annotated = self.skip_annotated_cb.IsChecked()
-        if skip_annotated:
-            # Only process unannotated citations
-            citations_to_process = [(doi, info) for doi, info in cited.items() 
-                                   if doi not in already_annotated]
-            self._log(f"Skipping already annotated. Processing {len(citations_to_process)} new citations.")
-            start_index = 0
-        else:
-            # Process all citations
-            citations_to_process = [(doi, info) for doi, info in cited.items()]
-            
-            # Find the first unannotated citation to start from
-            start_index = 0
-            for i, (doi, info) in enumerate(citations_to_process):
-                if doi not in already_annotated:
-                    start_index = i
-                    break
-            
-            self._log(f"Starting from citation {start_index + 1} (first unannotated citation)")
-        
+
         # Track which citation we're on
-        current_index = start_index
-        
-        while current_index < len(citations_to_process):
-            cited_doi, paper_info = citations_to_process[current_index]
-            citation_number = current_index + 1  # Overall position in all citations
-            
-            # Extract title and authors from the dictionary
-            title = paper_info['title']
-            authors = paper_info['authors']
-            
+        current_index = 0
+
+        while current_index < len(all_refs):
+            ref_info = all_refs[current_index]
+            ref_doi = ref_info.get("doi")
+            citation_number = current_index + 1  # Overall position in all references
+
+            # Extract title and authors
+            title = ref_info["title"]
+            authors = ref_info["authors"]
+
+            if not ref_doi:
+                # No DOI — show warning dialog and skip
+                wx.MessageBox(
+                    f"Reference #{citation_number} has no DOI and cannot be added to a nanopublication:\n\n{title}",
+                    "Warning: No DOI",
+                    wx.OK | wx.ICON_WARNING,
+                )
+                self._log(f"Reference #{citation_number}: NO DOI — skipped")
+                current_index += 1
+                continue
+
+            # Check if already annotated (and skip_annotated is checked)
+            skip_annotated = self.skip_annotated_cb.IsChecked()
+            if skip_annotated and ref_doi in already_annotated:
+                self._log(f"Reference #{citation_number} ({ref_doi}): already annotated — skipped")
+                current_index += 1
+                continue
+
             # Get pre-selected items if this citation was already annotated
             pre_selected = []
             current_citations = self.app_state.get_citations()
-            self._log(f"Debug: current_citations keys = {list(current_citations.keys())}")
-            if cited_doi in current_citations:
-                pre_selected = current_citations[cited_doi]
-                self._log(f"Debug: Found pre_selected for {cited_doi}: {pre_selected}")
-            else:
-                self._log(f"Debug: {cited_doi} NOT in current_citations. This will be a NEW annotation.")
-            
-            dlg = CitationDialog(self, cited_doi, title, authors, citation_number=citation_number, pre_selected=pre_selected)
+            if ref_doi in current_citations:
+                pre_selected = current_citations[ref_doi]
+
+            dlg = CitationDialog(self, ref_doi, title, authors, citation_number=citation_number, pre_selected=pre_selected)
             result = dlg.ShowModal()
             dlg.Destroy()
-            
+
             if result == wx.ID_OK:
                 selected = dlg.get_selected_types()
                 if selected:
-                    self.app_state.add_citation(cited_doi, selected)
+                    self.app_state.add_citation(ref_doi, selected)
                     self._log("─" * 80)
-                    self._log(f"{cited_doi}: {selected}")
-                    
+                    self._log(f"Reference #{citation_number} ({ref_doi}): {selected}")
+
                     # Save progress immediately after each citation
                     self.db_helper.save_ontology_state(doi, self.app_state.get_citations(), status="in_progress")
                     self._log("Progress saved.")
                     self._update_database_button_states()
-                # Move to next citation
+                # Move to next reference
                 current_index += 1
             elif result == DIALOG_BACK:
                 # Go back to previous citation
                 if current_index > 0:
                     current_index -= 1
-                    current_doi = citations_to_process[current_index][0]
                     self._log(f"Going back to No. {current_index + 1}")
-                    # Loop will continue with the previous citation
                 else:
-                    self._log("Already at the first citation.")
+                    self._log("Already at the first reference.")
             else:
                 # User cancelled - ask if they want to stop processing
                 if len(self.app_state.get_citations()) > 0:

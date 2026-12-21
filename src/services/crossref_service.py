@@ -2,26 +2,28 @@ import requests
 import logging
 
 def get_cited_papers(doi: str):
-    """Fetch cited papers from CrossRef API."""
+    """Fetch cited papers from CrossRef API.
+
+    Returns a list of dicts, one per reference (in original order),
+    each with keys: doi (str or None), title, authors.
+    """
     url = f"https://api.crossref.org/works/{doi}"
     try:
         r = requests.get(url, timeout=15)
     except Exception as e:
         logging.error(f"Request error: {e}")
-        return {}
+        return []
     if r.status_code != 200:
         logging.error(f"CrossRef status {r.status_code}")
-        return {}
+        return []
     data = r.json().get("message", {})
     refs = data.get("reference", [])
-    cited = {}
+    result = []
     for ref in refs:
         ref_doi = ref.get("DOI")
-        if not ref_doi:
-            continue
-        
+
         title = ref.get("article-title") or ref.get("unstructured") or "Untitled"
-        
+
         # Extract authors from unstructured field if available
         authors_str = ""
         if "author" in ref and ref["author"]:
@@ -41,12 +43,13 @@ def get_cited_papers(doi: str):
                 potential_authors = before_year.split(".")[0].split(";")[0]
                 if len(potential_authors) < 100:  # Sanity check
                     authors_str = potential_authors
-        
+
         if not authors_str:
             authors_str = ""
-        
-        cited[ref_doi] = {
-            'title': title,
-            'authors': authors_str
-        }
-    return cited
+
+        result.append({
+            "doi": ref_doi,
+            "title": title,
+            "authors": authors_str,
+        })
+    return result

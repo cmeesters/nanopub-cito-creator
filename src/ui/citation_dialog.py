@@ -23,7 +23,7 @@ class CitationDialog(wx.Dialog):
 
         # Citation number header (if provided)
         if self.citation_number is not None:
-            num_lbl = wx.StaticText(self, label=f"No. {self.citation_number}")
+            num_lbl = wx.StaticText(self, label=f"No. {self.citation_number} - Title: {self.title}")
             num_lbl.SetFont(bold_font)
             vbox.Add(num_lbl, 0, wx.ALL, 8)
 
@@ -31,17 +31,6 @@ class CitationDialog(wx.Dialog):
         doi_lbl = wx.StaticText(self, label=f"Cited DOI: {self.doi}")
         doi_lbl.SetFont(bold_font)
         vbox.Add(doi_lbl, 0, wx.ALL, 8)
-
-        # Title with bold "Title:" label
-        title_box = wx.BoxSizer(wx.HORIZONTAL)
-        title_label = wx.StaticText(self, label="Title: ")
-        title_label.SetFont(bold_font)
-        title_text = wx.StaticText(self, label=f'"{self.title}"')
-        title_text.SetFont(italic_font)
-        title_text.Wrap(680)
-        title_box.Add(title_label, 0)
-        title_box.Add(title_text, 1, wx.EXPAND)
-        vbox.Add(title_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         # Authors (only show if we have them)
         if self.authors:

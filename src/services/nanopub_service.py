@@ -31,28 +31,17 @@ def create_nanopub(original_doi, cited_map, conf):
     
     try:
         np = Nanopub(conf=conf, assertion=g)
-        published = np.publish()
+        nanopub_id, uri = np.publish()
 
-        # Log the published nanopub URI
-        logging.info(f"Published nanopub object: {published}")
-        
-        # Handle different return types from nanopub library
-        if isinstance(published, tuple):
-            # If it's a tuple, the first element is likely the nanopub object
-            published_np = published[0]
-            if hasattr(published_np, 'uri'):
-                uri = published_np.uri
-            else:
-                # Fallback: try to get URI from source_uri attribute
-                uri = getattr(published_np, 'source_uri', str(published))
-        elif hasattr(published, 'uri'):
-            uri = published.uri
+        logging.info(f"Published nanopub: nanopub_id={nanopub_id}, uri={uri}")
+
+        # Construct site URL
+        if 'nanopub.sns.it' in uri or 'azul' in uri:
+            site_url = uri.replace('/nano/', '/view/')
         else:
-            # Fallback for unexpected return type
-            uri = str(published)
-        
-        logging.info(f"Published nanopub: {uri}")
-        return uri
+            site_url = uri
+
+        return nanopub_id, site_url
     except Exception as e:
         logging.error(f"Error publishing nanopub: {e}")
         logging.error(f"Error type: {type(e).__name__}")

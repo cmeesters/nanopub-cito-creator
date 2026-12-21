@@ -206,13 +206,14 @@ class MainFrame(wx.Frame):
             attribute_publication_to_profile=True,
         )
         try:
-            uri = create_nanopub(doi, citations, conf)
-            self._log(f"Nanopub URI: {uri}")
+            nanopub_id, site_url = create_nanopub(doi, citations, conf)
+            self._log(f"Nanopub ID: {nanopub_id}")
+            self._log(f"Site URL: {site_url}")
             self._log("Check create_nanopub.log for detailed RDF graph")
             
             # Save the ontology to database with publication info
             if not self.app_state.use_test_server:
-                self.db_helper.mark_real_publication(doi, uri)
+                self.db_helper.mark_real_publication(doi, site_url)
                 self._log("Marked as published (real nanopub) in database")
             else:
                 self.db_helper.save_ontology_state(doi, citations, status="published")
@@ -220,7 +221,13 @@ class MainFrame(wx.Frame):
             
             self._update_database_button_states()
             
-            wx.MessageBox(f"Nanopub published:\n{uri}", "Success", wx.OK | wx.ICON_INFORMATION)
+            # Show success dialog with nanopub ID and site URL
+            msg = (
+                f"Nanopub published successfully!\n\n"
+                f"Nanopub ID: {nanopub_id}\n"
+                f"Site URL: {site_url}"
+            )
+            wx.MessageBox(msg, "Success", wx.OK | wx.ICON_INFORMATION)
         except Exception as e:
             self._log(f"Error: {e}")
             logging.exception("Nanopub creation failed")

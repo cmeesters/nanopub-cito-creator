@@ -1,6 +1,6 @@
 import logging
 from nanopub import Nanopub
-from rdflib import Graph, URIRef
+from rdflib import Graph, URIRef, Namespace
 from rdflib.namespace import RDF
 from models.citation_types import CITATION_TYPES
 
@@ -31,6 +31,14 @@ def create_nanopub(original_doi, cited_map, conf):
     
     try:
         np = Nanopub(conf=conf, assertion=g)
+
+        # Add nanopub types to pubinfo
+        CITES = URIRef("http://purl.org/spar/cito/cites")
+        SCHOLARLY_WORK = URIRef("http://purl.org/spar/fabio/ScholarlyWork")
+        NPX = Namespace("http://purl.org/nanopub/x/")
+        np_uri = URIRef("http://purl.org/nanopub/temp/np/")
+        np.pubinfo.add((np_uri, NPX.hasNanopubType, CITES))
+        np.pubinfo.add((np_uri, NPX.hasNanopubType, SCHOLARLY_WORK))
         nanopub_id, uri = np.publish()
 
         logging.info(f"Published nanopub: nanopub_id={nanopub_id}, uri={uri}")

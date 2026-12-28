@@ -2,7 +2,7 @@ import logging
 from nanopub import Nanopub
 from rdflib import Graph, URIRef
 from rdflib.namespace import RDF
-from models.citation_types import CITATION_TYPES
+from src.models.citation_types import CITATION_TYPES
 
 SCHOLARLY = URIRef("http://purl.org/spar/fabio/ScholarlyWork")
 

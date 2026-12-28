@@ -1,10 +1,10 @@
 import wx
 import logging
 from nanopub import NanopubConf, load_profile
-from services.crossref_service import get_cited_papers
-from services.nanopub_service import create_nanopub
-from ui.citation_dialog import CitationDialog, DIALOG_BACK
-from ui.database_helper import DatabaseUIHelper
+from src.services.crossref_service import get_cited_papers
+from src.services.nanopub_service import create_nanopub
+from src.ui.citation_dialog import CitationDialog, DIALOG_BACK
+from src.ui.database_helper import DatabaseUIHelper
 
 class MainFrame(wx.Frame):
     def __init__(self, parent, app_state):

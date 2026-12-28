@@ -1,6 +1,6 @@
 import wx
-from models.citation_types import CITATION_TYPES, CONFLICTING_COMBINATIONS, get_citation_sentiment
-from ui.conflict_dialog import ConflictDialog
+from src.models.citation_types import CITATION_TYPES, CONFLICTING_COMBINATIONS, get_citation_sentiment
+from src.ui.conflict_dialog import ConflictDialog
 
 # Custom return codes for dialog
 DIALOG_BACK = 100

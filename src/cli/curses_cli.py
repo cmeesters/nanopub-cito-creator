@@ -1,9 +1,9 @@
 import curses
 import logging
 from nanopub import NanopubConf, load_profile
-from services.crossref_service import get_cited_papers
-from services.nanopub_service import create_nanopub
-from models.citation_types import CITATION_TYPES, CONFLICTING_COMBINATIONS
+from src.services.crossref_service import get_cited_papers
+from src.services.nanopub_service import create_nanopub
+from src.models.citation_types import CITATION_TYPES, CONFLICTING_COMBINATIONS
 
 def run_curses(app_state):
     """Entry point for curses mode. Returns exit code."""

@@ -1,5 +1,5 @@
 import wx
-from models.citation_types import CONFLICTING_COMBINATIONS
+from src.models.citation_types import CONFLICTING_COMBINATIONS
 
 
 class ConflictDialog(wx.Dialog):

@@ -22,8 +22,8 @@ try:
 except Exception:
     HAS_CURSES = False
 
-from ui.main_frame import MainFrame
-from models.app_state import AppState
+from src.ui.main_frame import MainFrame
+from src.models.app_state import AppState
 
 class CitoCreatorApp(wx.App):
     def __init__(self, app_state):
@@ -81,7 +81,7 @@ def main():
         if not HAS_CURSES:
             print("Curses is not available on this platform. Please use the GUI mode.")
             sys.exit(1)
-        from cli.curses_cli import run_curses
+        from src.cli.curses_cli import run_curses
         sys.exit(run_curses(app_state))
 
     # Launch GUI

@@ -77,7 +77,7 @@ def main():
     )
 
     # If user asked for curses mode, run it
-    if getattr(args, 'no-gui', False):
+    if getattr(args, 'no_gui', False):
         if not HAS_CURSES:
             print("Curses is not available on this platform. Please use the GUI mode.")
             sys.exit(1)

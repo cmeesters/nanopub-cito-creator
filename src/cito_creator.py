@@ -38,7 +38,7 @@ class CitoCreatorApp(wx.App):
 def parse_arguments():
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(
-        description='CiTO Creator - Generate citation nanopublications'
+        description='CiTO Creator - Generate CiTation Ontology nanopublications'
     )
     parser.add_argument(
         '--doi',

@@ -1,24 +1,21 @@
-import logging
-import os
-
-logger = logging.getLogger(__name__)
-
-os.environ["NO_AT_BRIDGE"] = "1"
-
 import argparse
+import logging
 import os
 import sys
 import warnings
 
 import wx
 
+# Set environment variables to suppress GTK warnings (must be before any wx/gtk imports)
+os.environ["NO_AT_BRIDGE"] = "1"
+os.environ["G_MESSAGES_DEBUG"] = ""
+os.environ["GTK_DEBUG"] = ""
+
+logger = logging.getLogger(__name__)
+
 # Suppress GTK warnings about widget sizing
 # These are harmless but noisy warnings from wxPython/GTK
 warnings.filterwarnings("ignore")
-
-# Set environment variables to suppress GTK warnings
-os.environ["G_MESSAGES_DEBUG"] = ""
-os.environ["GTK_DEBUG"] = ""
 
 # Try to detect curses availability dynamically
 try:

@@ -52,6 +52,7 @@ CONFLICTING_COMBINATIONS = [
     ("cites as evidence", "disagrees with"),
 ]
 
+
 def has_conflicts(selected_keys):
     for combo in CONFLICTING_COMBINATIONS:
         if combo[0] in selected_keys and combo[1] in selected_keys:

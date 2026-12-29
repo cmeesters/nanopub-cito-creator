@@ -1,14 +1,20 @@
 import curses
 import logging
+
 from nanopub import NanopubConf, load_profile
+
+from src.models.citation_types import CITATION_TYPES, CONFLICTING_COMBINATIONS
 from src.services.crossref_service import get_cited_papers
 from src.services.nanopub_service import create_nanopub
-from src.models.citation_types import CITATION_TYPES, CONFLICTING_COMBINATIONS
 from src.ui.database_helper import DatabaseUIHelper
+
+logger = logging.getLogger(__name__)
+
 
 def run_curses(app_state):
     """Entry point for curses mode. Returns exit code."""
     return curses.wrapper(_curses_main, app_state)
+
 
 def _curses_main(stdscr, app_state):
     curses.curs_set(1)
@@ -31,26 +37,33 @@ def _curses_main(stdscr, app_state):
 
     # Check for existing annotations in the database
     if db.check_doi_in_database(doi):
-        msg = "Found existing annotations for this DOI.\n\nResume (y) or Start Fresh (n)?"
+        msg = (
+            "Found existing annotations for this DOI.\n\nResume (y) or Start Fresh (n)?"
+        )
         stdscr.clear()
         stdscr.addstr(0, 0, msg)
         stdscr.refresh()
         while True:
             ch = stdscr.getch()
-            if ch in (ord('y'), ord('Y')):
+            if ch in (ord("y"), ord("Y")):
                 # Load existing citations
                 if db.load_ontology_for_continuation(doi, app_state):
-                    _message(stdscr, f"Loaded {len(app_state.get_citations())} existing annotation(s).")
+                    _message(
+                        stdscr,
+                        f"Loaded {len(app_state.get_citations())} existing annotation(s).",
+                    )
                     stdscr.getch()
                 else:
-                    _message(stdscr, "Failed to load saved data. Press any key to exit.")
+                    _message(
+                        stdscr, "Failed to load saved data. Press any key to exit."
+                    )
                     stdscr.getch()
                     return 1
                 break
-            elif ch in (ord('n'), ord('N')):
+            elif ch in (ord("n"), ord("N")):
                 app_state.clear_citations()
                 break
-            elif ch in (ord('q'), ord('Q')):
+            elif ch in (ord("q"), ord("Q")):
                 return 1
 
     app_state.set_doi(doi)
@@ -107,7 +120,9 @@ def _curses_main(stdscr, app_state):
 
             # Save progress after each citation
             db.save_ontology_state(doi, app_state.get_citations(), status="in_progress")
-            _message(stdscr, f"Reference #{citation_number}: {selected}\nProgress saved.")
+            _message(
+                stdscr, f"Reference #{citation_number}: {selected}\nProgress saved."
+            )
             stdscr.getch()
 
         current_index += 1
@@ -119,11 +134,13 @@ def _curses_main(stdscr, app_state):
         return 0
 
     # Confirm publication (unless auto_publish)
-    if not app_state.auto_publish:
-        if not _yes_no(stdscr, f"Publish nanopub with {len(citations)} citation(s)?"):
-            _message(stdscr, "Publication cancelled. Press any key to exit.")
-            stdscr.getch()
-            return 0
+    if not (
+        app_state.auto_publish
+        or _yes_no(stdscr, f"Publish nanopub with {len(citations)} citation(s)?")
+    ):
+        _message(stdscr, "Publication cancelled. Press any key to exit.")
+        stdscr.getch()
+        return 0
 
     # Final save
     db.save_ontology_state(doi, citations, status="completed")
@@ -138,14 +155,18 @@ def _curses_main(stdscr, app_state):
     _message(stdscr, "Publishing nanopub...")
     try:
         nanopub_id, site_url = create_nanopub(doi, citations, conf)
-        _message(stdscr, f"Nanopub ID: {nanopub_id}\nSite URL: {site_url}\n\nPress any key to exit.")
+        _message(
+            stdscr,
+            f"Nanopub ID: {nanopub_id}\nSite URL: {site_url}\n\nPress any key to exit.",
+        )
         stdscr.getch()
         return 0
     except Exception as e:
-        logging.exception("Nanopub creation failed")
+        logger.exception("Nanopub creation failed")
         _message(stdscr, f"Failed to publish nanopub:\n{e}\n\nPress any key to exit.")
         stdscr.getch()
         return 1
+
 
 def _prompt(stdscr, prompt):
     stdscr.clear()
@@ -156,13 +177,15 @@ def _prompt(stdscr, prompt):
     curses.noecho()
     try:
         return s.decode("utf-8").strip()
-    except Exception:
+    except Exception:  # noqa: BLE001
         return str(s).strip()
+
 
 def _message(stdscr, text):
     stdscr.clear()
     stdscr.addstr(0, 0, text)
     stdscr.refresh()
+
 
 def _yes_no(stdscr, question):
     stdscr.clear()
@@ -171,16 +194,18 @@ def _yes_no(stdscr, question):
     stdscr.refresh()
     while True:
         ch = stdscr.getch()
-        if ch in (ord('y'), ord('Y')):
+        if ch in (ord("y"), ord("Y")):
             return True
-        if ch in (ord('n'), ord('N')):
+        if ch in (ord("n"), ord("N")):
             return False
+
 
 def _has_conflicts(selected_keys):
     for a, b in CONFLICTING_COMBINATIONS:
         if a in selected_keys and b in selected_keys:
             return True
     return False
+
 
 def _checklist_dialog(stdscr, title, choices, pre_selected=None):
     """
@@ -196,7 +221,7 @@ def _checklist_dialog(stdscr, title, choices, pre_selected=None):
     idx = 0
 
     # Calculate how many choices we can fit on screen
-    max_y, max_x = stdscr.getmaxyx()
+    max_y, _max_x = stdscr.getmaxyx()
     # Reserve: 1 for title, 1 for help text, 1 for bottom prompt = 3 lines
     viewport_height = max(max_y - 5, 5)  # at least 5 lines
     offset = max(idx - viewport_height // 2, 0)
@@ -229,17 +254,16 @@ def _checklist_dialog(stdscr, title, choices, pre_selected=None):
         stdscr.refresh()
 
         ch = stdscr.getch()
-        if ch in (curses.KEY_UP, ord('k')):
+        if ch in (curses.KEY_UP, ord("k")):
             if idx > 0:
                 idx -= 1
-                if idx < offset:
-                    offset = idx
-        elif ch in (curses.KEY_DOWN, ord('j')):
+                offset = min(offset, idx)
+        elif ch in (curses.KEY_DOWN, ord("j")):
             if idx < len(choices) - 1:
                 idx += 1
                 if idx >= offset + viewport_height:
                     offset = idx - viewport_height + 1
-        elif ch == ord(' '):
+        elif ch == ord(" "):
             label = choices[idx]
             if label in selected:
                 selected.remove(label)
@@ -247,5 +271,5 @@ def _checklist_dialog(stdscr, title, choices, pre_selected=None):
                 selected.add(label)
         elif ch in (curses.KEY_ENTER, 10, 13):
             return list(selected)
-        elif ch in (ord('q'), ord('Q')):
+        elif ch in (ord("q"), ord("Q")):
             return None

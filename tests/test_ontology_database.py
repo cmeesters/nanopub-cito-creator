@@ -1,8 +1,8 @@
 """Test suite for services.ontology_database module."""
-import pytest
+
 import tempfile
-import json
 from pathlib import Path
+
 from src.services.ontology_database import OntologyDatabase
 
 
@@ -43,7 +43,7 @@ class TestSaveOntology:
             with OntologyDatabase(str(db_path)) as db:
                 citations_data = {
                     "10.1111/paper1": ["cites", "supports"],
-                    "10.2222/paper2": ["discusses"]
+                    "10.2222/paper2": ["discusses"],
                 }
                 ontology_id = db.save_ontology("10.1234/example", citations_data)
                 assert ontology_id > 0
@@ -58,7 +58,7 @@ class TestSaveOntology:
                     "10.1234/example",
                     citations_data,
                     original_title="Example Paper",
-                    status="in_progress"
+                    status="in_progress",
                 )
                 assert ontology_id > 0
 
@@ -70,7 +70,10 @@ class TestSaveOntology:
                 citations_data1 = {"10.1111/paper1": ["cites"]}
                 id1 = db.save_ontology("10.1234/example", citations_data1)
 
-                citations_data2 = {"10.1111/paper1": ["cites"], "10.2222/paper2": ["supports"]}
+                citations_data2 = {
+                    "10.1111/paper1": ["cites"],
+                    "10.2222/paper2": ["supports"],
+                }
                 id2 = db.save_ontology("10.1234/example", citations_data2)
 
                 assert id1 == id2
@@ -86,15 +89,15 @@ class TestGetOntology:
             with OntologyDatabase(str(db_path)) as db:
                 citations_data = {
                     "10.1111/paper1": ["cites", "supports"],
-                    "10.2222/paper2": ["discusses"]
+                    "10.2222/paper2": ["discusses"],
                 }
                 db.save_ontology("10.1234/example", citations_data, "Example Paper")
-                
+
                 ontology = db.get_ontology("10.1234/example")
                 assert ontology is not None
-                assert ontology['doi'] == "10.1234/example"
-                assert ontology['original_title'] == "Example Paper"
-                assert ontology['citations_data'] == citations_data
+                assert ontology["doi"] == "10.1234/example"
+                assert ontology["original_title"] == "Example Paper"
+                assert ontology["citations_data"] == citations_data
 
     def test_get_ontology_nonexistent(self):
         """Test retrieving a non-existent ontology."""
@@ -112,12 +115,12 @@ class TestGetOntology:
                 citations_data = {
                     "10.1111/paper1": ["cites", "supports"],
                     "10.2222/paper2": ["discusses"],
-                    "10.3333/paper3": ["refutes", "disagrees with"]
+                    "10.3333/paper3": ["refutes", "disagrees with"],
                 }
                 db.save_ontology("10.1234/example", citations_data)
-                
+
                 retrieved = db.get_ontology("10.1234/example")
-                assert retrieved['citations_data'] == citations_data
+                assert retrieved["citations_data"] == citations_data
 
 
 class TestOntologyExists:
@@ -170,7 +173,7 @@ class TestGetAllOntologies:
 
                 ontologies = db.get_all_ontologies()
                 assert len(ontologies) == 3
-                dois = [o['doi'] for o in ontologies]
+                dois = [o["doi"] for o in ontologies]
                 assert "10.1111/example1" in dois
                 assert "10.2222/example2" in dois
                 assert "10.3333/example3" in dois
@@ -206,12 +209,16 @@ class TestUpdateStatus:
         with tempfile.TemporaryDirectory() as tmpdir:
             db_path = Path(tmpdir) / "test.db"
             with OntologyDatabase(str(db_path)) as db:
-                db.save_ontology("10.1234/example", {"10.1111/paper1": ["cites"]}, status="in_progress")
+                db.save_ontology(
+                    "10.1234/example",
+                    {"10.1111/paper1": ["cites"]},
+                    status="in_progress",
+                )
                 result = db.update_status("10.1234/example", "completed")
                 assert result is True
 
                 ontology = db.get_ontology("10.1234/example")
-                assert ontology['status'] == "completed"
+                assert ontology["status"] == "completed"
 
     def test_update_status_nonexistent(self):
         """Test updating status of non-existent ontology."""
@@ -232,7 +239,7 @@ class TestUpdateStatus:
                 for status in statuses:
                     db.update_status("10.1234/example", status)
                     ontology = db.get_ontology("10.1234/example")
-                    assert ontology['status'] == status
+                    assert ontology["status"] == status
 
 
 class TestDatabasePersistence:
@@ -242,7 +249,7 @@ class TestDatabasePersistence:
         """Test that data saved in one connection is available in another."""
         with tempfile.TemporaryDirectory() as tmpdir:
             db_path = Path(tmpdir) / "test.db"
-            
+
             # Save data in first connection
             with OntologyDatabase(str(db_path)) as db:
                 citations_data = {"10.1111/paper1": ["cites"]}
@@ -252,5 +259,5 @@ class TestDatabasePersistence:
             with OntologyDatabase(str(db_path)) as db:
                 ontology = db.get_ontology("10.1234/example")
                 assert ontology is not None
-                assert ontology['doi'] == "10.1234/example"
-                assert ontology['original_title'] == "Test Paper"
+                assert ontology["doi"] == "10.1234/example"
+                assert ontology["original_title"] == "Test Paper"

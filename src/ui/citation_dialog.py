@@ -1,13 +1,26 @@
 import wx
-from src.models.citation_types import CITATION_TYPES, CONFLICTING_COMBINATIONS, get_citation_sentiment
+
+from src.models.citation_types import (
+    CITATION_TYPES,
+    CONFLICTING_COMBINATIONS,
+    get_citation_sentiment,
+)
 from src.ui.conflict_dialog import ConflictDialog
 
 # Custom return codes for dialog
 DIALOG_BACK = 100
 
+
 class CitationDialog(wx.Dialog):
-    def __init__(self, parent, doi, title, authors=None, citation_number=None, pre_selected=None):
-        super().__init__(parent, title="Select CiTO Types", size=(900, 700), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+    def __init__(
+        self, parent, doi, title, authors=None, citation_number=None, pre_selected=None
+    ):
+        super().__init__(
+            parent,
+            title="Select CiTO Types",
+            size=(900, 700),
+            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
+        )
         self.doi = doi
         self.title = title
         self.authors = authors if authors else ""
@@ -19,11 +32,13 @@ class CitationDialog(wx.Dialog):
     def _build(self):
         vbox = wx.BoxSizer(wx.VERTICAL)
         bold_font = wx.Font(wx.FontInfo(12).Bold())
-        italic_font = wx.Font(wx.FontInfo(12).Italic())
+        wx.Font(wx.FontInfo(12).Italic())
 
         # Citation number header (if provided)
         if self.citation_number is not None:
-            num_lbl = wx.StaticText(self, label=f"No. {self.citation_number} - Title: {self.title}")
+            num_lbl = wx.StaticText(
+                self, label=f"No. {self.citation_number} - Title: {self.title}"
+            )
             num_lbl.SetFont(bold_font)
             vbox.Add(num_lbl, 0, wx.ALL, 8)
 
@@ -42,30 +57,35 @@ class CitationDialog(wx.Dialog):
         vbox.Add(line, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         # Instruction
-        vbox.Add(wx.StaticText(self, label="Select CiTO citation types:"), 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        vbox.Add(
+            wx.StaticText(self, label="Select CiTO citation types:"),
+            0,
+            wx.LEFT | wx.RIGHT | wx.BOTTOM,
+            8,
+        )
 
         # Scrolled panel for checkboxes
         scrolled = wx.ScrolledWindow(self, style=wx.VSCROLL)
         scrolled.SetScrollRate(0, 20)
         scrolled.ShowScrollbars(wx.SHOW_SB_NEVER, wx.SHOW_SB_DEFAULT)
-        
+
         # Calculate number of rows needed for all items in 3 columns
         num_items = len(CITATION_TYPES)
         num_cols = 3
         num_rows = (num_items + num_cols - 1) // num_cols  # Ceiling division
-         
+
         # Grid of checkboxes (3 columns, all rows visible)
         grid_sizer = wx.FlexGridSizer(rows=num_rows, cols=num_cols, hgap=10, vgap=8)
-        
+
         # Add all checkboxes
-        for label in CITATION_TYPES.keys():
+        for label in CITATION_TYPES:
             cb = wx.CheckBox(scrolled, label=label)
             cb.SetFont(wx.Font(wx.FontInfo(14)))
-             
+
             # Pre-check if this was previously selected
             if label in self.pre_selected:
                 cb.SetValue(True)
-            
+
             # Style based on sentiment
             sentiment = get_citation_sentiment(label)
             if sentiment == "positive":
@@ -74,21 +94,21 @@ class CitationDialog(wx.Dialog):
                 cb.SetForegroundColour(wx.Colour(178, 34, 34))  # Brick red
             else:
                 cb.SetForegroundColour(wx.Colour(0, 0, 0))  # Black
-            
+
             self.checkboxes[label] = cb
             grid_sizer.Add(cb, 0, wx.EXPAND)
-        
+
         # Make columns expandable
         for i in range(num_cols):
             grid_sizer.AddGrowableCol(i)
         scrolled.SetSizer(grid_sizer)
-        
+
         # Buttons - custom layout to position back button on the left
         btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
         back_btn = wx.Button(self, DIALOG_BACK, "\u2190 Back")  # Unicode left arrow
         ok_btn = wx.Button(self, wx.ID_OK)
         cancel_btn = wx.Button(self, wx.ID_CANCEL)
-        
+
         btn_sizer.Add(back_btn, 0, wx.ALL, 5)
         btn_sizer.AddStretchSpacer()
         btn_sizer.Add(ok_btn, 0, wx.ALL, 5)

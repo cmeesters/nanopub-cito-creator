@@ -53,7 +53,9 @@ jobs:
         run: python -m build
 
       - name: Install package (no deps) and test dependencies
-        run: pip install --no-deps dist/*.whl requests requests-mock coverage pytest
+        run: |
+          pip install --no-deps dist/*.whl
+          pip install requests requests-mock coverage pytest
 
       - name: Run tests with coverage
         run: coverage run -m pytest tests/ -sv --tb=short --disable-warnings

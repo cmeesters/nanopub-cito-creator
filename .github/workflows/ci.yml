@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  formatting:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install black
+
+      - name: Check formatting
+        run: black --check .
+
+  linting:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install flake8
+
+      - name: Check code
+        run: flake8 src/ tests/
+
+  testing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install build tools
+        run: pip install build
+
+      - name: Build wheel and source distribution
+        run: python -m build
+
+      - name: Install package (no deps) and test dependencies
+        run: pip install --no-deps dist/*.whl requests requests-mock coverage pytest
+
+      - name: Run tests with coverage
+        run: coverage run -m pytest tests/ -sv --tb=short --disable-warnings
+
+      - name: Coverage report
+        run: coverage report -m

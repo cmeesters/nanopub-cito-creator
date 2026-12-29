@@ -1,7 +1,9 @@
 """Test suite for services.crossref_service module."""
-import pytest
-from unittest.mock import Mock, patch, MagicMock
+
+from unittest.mock import Mock, patch
+
 import requests
+
 from src.services.crossref_service import get_cited_papers
 
 
@@ -324,7 +326,7 @@ class TestGetCitedPapersApiCall:
 
         for doi in test_dois:
             get_cited_papers(doi)
-            assert f"10.1234" in mock_get.call_args[0][0]
+            assert "10.1234" in mock_get.call_args[0][0]
 
 
 class TestGetCitedPapersAuthorsHandling:

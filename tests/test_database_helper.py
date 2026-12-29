@@ -1,9 +1,10 @@
 """Test suite for ui.database_helper module."""
-import pytest
+
 import tempfile
 from pathlib import Path
-from src.ui.database_helper import DatabaseUIHelper
+
 from src.models.app_state import AppState
+from src.ui.database_helper import DatabaseUIHelper
 
 
 class TestDatabaseUIHelperInitialization:
@@ -35,7 +36,7 @@ class TestCheckDoiInDatabase:
             with DatabaseUIHelper(str(db_path)) as helper:
                 citations = {"10.1111/paper1": ["cites"]}
                 helper.save_ontology_state("10.1234/example", citations)
-                
+
                 assert helper.check_doi_in_database("10.1234/example") is True
 
     def test_check_doi_not_exists(self):
@@ -57,9 +58,11 @@ class TestLoadOntologyForRedo:
                 # Save an ontology first
                 citations = {
                     "10.1111/paper1": ["cites", "supports"],
-                    "10.2222/paper2": ["discusses"]
+                    "10.2222/paper2": ["discusses"],
                 }
-                helper.save_ontology_state("10.1234/example", citations, "Example Paper")
+                helper.save_ontology_state(
+                    "10.1234/example", citations, "Example Paper"
+                )
 
                 # Load it into app state
                 app_state = AppState()
@@ -87,7 +90,7 @@ class TestLoadOntologyForRedo:
                 citations = {
                     "10.1111/paper1": ["cites"],
                     "10.2222/paper2": ["supports", "agrees with"],
-                    "10.3333/paper3": ["refutes"]
+                    "10.3333/paper3": ["refutes"],
                 }
                 helper.save_ontology_state("10.1234/example", citations)
 
@@ -110,7 +113,9 @@ class TestLoadOntologyForContinuation:
                 helper.save_ontology_state("10.1234/example", citations)
 
                 app_state = AppState()
-                result = helper.load_ontology_for_continuation("10.1234/example", app_state)
+                result = helper.load_ontology_for_continuation(
+                    "10.1234/example", app_state
+                )
 
                 assert result is True
                 assert app_state.current_doi == "10.1234/example"
@@ -121,7 +126,9 @@ class TestLoadOntologyForContinuation:
             db_path = Path(tmpdir) / "test.db"
             with DatabaseUIHelper(str(db_path)) as helper:
                 app_state = AppState()
-                result = helper.load_ontology_for_continuation("10.9999/nonexistent", app_state)
+                result = helper.load_ontology_for_continuation(
+                    "10.9999/nonexistent", app_state
+                )
 
                 assert result is False
 
@@ -150,7 +157,7 @@ class TestSaveOntologyState:
                     "10.1234/example",
                     citations,
                     original_title="Example Paper",
-                    status="in_progress"
+                    status="in_progress",
                 )
 
                 assert ontology_id > 0
@@ -165,7 +172,9 @@ class TestUpdateOntologyStatus:
             db_path = Path(tmpdir) / "test.db"
             with DatabaseUIHelper(str(db_path)) as helper:
                 citations = {"10.1111/paper1": ["cites"]}
-                helper.save_ontology_state("10.1234/example", citations, status="in_progress")
+                helper.save_ontology_state(
+                    "10.1234/example", citations, status="in_progress"
+                )
 
                 result = helper.update_ontology_status("10.1234/example", "completed")
                 assert result is True
@@ -175,7 +184,9 @@ class TestUpdateOntologyStatus:
         with tempfile.TemporaryDirectory() as tmpdir:
             db_path = Path(tmpdir) / "test.db"
             with DatabaseUIHelper(str(db_path)) as helper:
-                result = helper.update_ontology_status("10.9999/nonexistent", "completed")
+                result = helper.update_ontology_status(
+                    "10.9999/nonexistent", "completed"
+                )
                 assert result is False
 
 
@@ -195,8 +206,12 @@ class TestGetAllSavedOntologies:
         with tempfile.TemporaryDirectory() as tmpdir:
             db_path = Path(tmpdir) / "test.db"
             with DatabaseUIHelper(str(db_path)) as helper:
-                helper.save_ontology_state("10.1111/example1", {"10.1111/paper1": ["cites"]})
-                helper.save_ontology_state("10.2222/example2", {"10.2222/paper2": ["supports"]})
+                helper.save_ontology_state(
+                    "10.1111/example1", {"10.1111/paper1": ["cites"]}
+                )
+                helper.save_ontology_state(
+                    "10.2222/example2", {"10.2222/paper2": ["supports"]}
+                )
 
                 ontologies = helper.get_all_saved_ontologies()
                 assert len(ontologies) == 2
@@ -210,8 +225,10 @@ class TestDeleteOntology:
         with tempfile.TemporaryDirectory() as tmpdir:
             db_path = Path(tmpdir) / "test.db"
             with DatabaseUIHelper(str(db_path)) as helper:
-                helper.save_ontology_state("10.1234/example", {"10.1111/paper1": ["cites"]})
-                
+                helper.save_ontology_state(
+                    "10.1234/example", {"10.1111/paper1": ["cites"]}
+                )
+
                 result = helper.delete_ontology("10.1234/example")
                 assert result is True
                 assert helper.check_doi_in_database("10.1234/example") is False

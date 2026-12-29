@@ -1,5 +1,6 @@
 import wx
 
+
 class SettingsDialog(wx.Dialog):
     """Dialog for application settings."""
 
@@ -17,7 +18,9 @@ class SettingsDialog(wx.Dialog):
         self.test_server_cb = wx.CheckBox(panel, label="Use test server")
         self.test_server_cb.SetValue(self.app_state.use_test_server)
 
-        self.auto_publish_cb = wx.CheckBox(panel, label="Auto-publish without confirmation")
+        self.auto_publish_cb = wx.CheckBox(
+            panel, label="Auto-publish without confirmation"
+        )
         self.auto_publish_cb.SetValue(self.app_state.auto_publish)
 
         np_box.Add(self.test_server_cb, 0, wx.ALL, 6)

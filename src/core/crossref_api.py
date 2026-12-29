@@ -1,5 +1,9 @@
-import requests
 import logging
+
+import requests
+
+logger = logging.getLogger(__name__)
+
 
 def get_cited_papers(doi):
     url = f"https://api.crossref.org/works/{doi}"
@@ -17,5 +21,5 @@ def get_cited_papers(doi):
                 cited_dict[cited_doi] = title
         return cited_dict
     else:
-        logging.error(f"Failed to retrieve data: {response.status_code}")
+        logger.error("Failed to retrieve data: %s", response.status_code)
         return {}

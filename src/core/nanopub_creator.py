@@ -1,9 +1,11 @@
-import argparse
-import requests
-from nanopub import Nanopub, NanopubConf, load_profile
-from rdflib import Graph, URIRef, Namespace
-from rdflib.namespace import RDF
 import logging
+
+import requests
+from nanopub import Nanopub
+from rdflib import Graph, URIRef
+from rdflib.namespace import RDF
+
+logger = logging.getLogger(__name__)
 
 # Define namespaces
 SCHOLARLY = URIRef("http://purl.org/spar/fabio/ScholarlyWork")
@@ -86,7 +88,7 @@ def get_cited_papers(doi):
                 cited_dict[cited_doi] = title
         return cited_dict
     else:
-        logging.error(f"Failed to retrieve data: {response.status_code}")
+        logger.error("Failed to retrieve data: %s", response.status_code)
         return {}
 
 
@@ -99,15 +101,15 @@ def create_nanopub(original_doi, cited_dois_with_types, conf):
         cited_uri = URIRef(f"https://doi.org/{cited_doi}")
         for citation_type in citation_types:
             g.add((original_uri, URIRef(CITATION_TYPES[citation_type]), cited_uri))
-    logging.info(f'serialized graph: {g.serialize(format="turtle")}')
-    
-    logging.info(f"creating nanopub with conf: {conf}")
+    logger.debug("Serialized graph: %s", g.serialize(format="turtle"))
+
+    logger.debug("Creating nanopub with conf: %s", conf)
     np = Nanopub(conf=conf, assertion=g)
 
     try:
         npub = np.publish()
-        logging.info(f"Nanopub created: {npub.uri}")
+        logger.info("Nanopub created: %s", npub.uri)
         print(f"Nanopub created: {npub.uri}")
-    except Exception as e:
-        logging.error(f"Failed to publish nanopub: {e}")
+    except Exception as e:  # noqa: BLE001
+        logger.error("Failed to publish nanopub: %s", e)
         print(f"Failed to publish nanopub: {e}")

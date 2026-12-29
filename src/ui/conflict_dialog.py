@@ -1,5 +1,6 @@
 import wx
-from models.citation_types import CONFLICTING_COMBINATIONS
+
+from src.models.citation_types import CONFLICTING_COMBINATIONS
 
 
 class ConflictDialog(wx.Dialog):
@@ -12,7 +13,9 @@ class ConflictDialog(wx.Dialog):
         vbox = wx.BoxSizer(wx.VERTICAL)
 
         # Header message
-        header = wx.StaticText(self, label="You have selected potentially conflicting citation types:")
+        header = wx.StaticText(
+            self, label="You have selected potentially conflicting citation types:"
+        )
         header.SetFont(wx.Font(wx.FontInfo(12)))
         vbox.Add(header, 0, wx.ALL, 10)
 

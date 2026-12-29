@@ -52,15 +52,30 @@ CONFLICTING_COMBINATIONS = [
 
 # Categorize citation types by sentiment
 POSITIVE_CITATIONS = {
-    "agrees with", "confirms", "supports", "obtains support from",
-    "cites as evidence", "extends", "uses conclusions from",
-    "credits", "cites as authority"
+    "agrees with",
+    "confirms",
+    "supports",
+    "obtains support from",
+    "cites as evidence",
+    "extends",
+    "uses conclusions from",
+    "credits",
+    "cites as authority",
 }
 
 NEGATIVE_CITATIONS = {
-    "disagrees with", "disputes", "refutes", "critics", "corrects",
-    "derides", "ridicules", "parodies", "plagiarizes", "retracts"
+    "disagrees with",
+    "disputes",
+    "refutes",
+    "critics",
+    "corrects",
+    "derides",
+    "ridicules",
+    "parodies",
+    "plagiarizes",
+    "retracts",
 }
+
 
 def get_citation_sentiment(label):
     """Returns 'positive', 'negative', or 'neutral' for a citation type."""

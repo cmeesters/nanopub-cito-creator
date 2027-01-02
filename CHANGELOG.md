@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.1](https://github.com/cmeesters/nanopub-cito-creator/compare/v0.1.0...v0.1.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* basic description corrected ([7b559a0](https://github.com/cmeesters/nanopub-cito-creator/commit/7b559a05e541097937c9d30451bb6c46cfc80fa8))
+
+
+### Documentation
+
+* extended the README file for setup sections and links ([1b49ab7](https://github.com/cmeesters/nanopub-cito-creator/commit/1b49ab72d5516083ef94d89a958d9ef0005f5e5a))
+* readme ([e7a1a71](https://github.com/cmeesters/nanopub-cito-creator/commit/e7a1a7155c9e0a31c98ca6bae7ed209f210c1dab))
+
 ## 0.1.0 (2026-12-29)
 
 

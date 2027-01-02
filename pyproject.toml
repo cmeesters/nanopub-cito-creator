@@ -1,6 +1,6 @@
 [project]
 name = "nanopub-cito-creator"
-version = "0.1.0"
+version = "0.1.1"
 description = "An application for creating citation ontologies (CiTOs) from academic papers"
 authors = [{name = "Christian Meesters", email = "meesters@uni-mainz.de"}]
 license = "Apache-2.0"
